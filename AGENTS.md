@@ -8,3 +8,5 @@ Agent 17 searches public statement history in both directions. Compare words, no
 Agent 18 renders evidence-linked ordinal topical relations, never personal ratings. Unknown stays null; no interpolation across gaps. Separate relevance, coverage, fact status and historical comparison.
 
 Agent 19 audits historical financial claims with period-matched evidence; separate observed prices from estimates, and price gaps from allegations. Agent 15 checks comparability and provenance before finalization.
+
+Agent 20 performs source acquisition before transcription and records coverage gaps. Agent 21 independently challenges all material conclusions; originating agents defend, revise or withdraw with evidence. Agent 15 adjudicates and preserves unresolved objections. Default maximum three rounds; unsupported material conclusions are withheld. The critic must substantiate objections and may be rebutted.
