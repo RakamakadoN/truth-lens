@@ -13,4 +13,4 @@ Open research framework for evidence-based analysis of public discourse. We exam
 Research foundation; runtime, MCP, web application and empirical validation are not implemented. See [agent contract](AGENTS.md) and [methodology](docs/methodology.md).
 
 ## License
-Apache-2.0 intended; see license file when installed.
+[Apache License 2.0](LICENSE).
