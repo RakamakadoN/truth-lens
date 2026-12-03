@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from .answer_proof import AnswerProof, PUBLISHABLE_MISMATCHES, evaluate_answer_proof
 from .sampling import SamplingAudit
 
 @dataclass(frozen=True)
@@ -11,6 +12,7 @@ class Finding:
     evidence: tuple[str, ...]
     scope: Literal["segment", "sample", "interview"] = "segment"
     source_id: str = ""
+    kind: Literal["general", "answer_mismatch"] = "general"
 
 @dataclass(frozen=True)
 class Challenge:
@@ -24,6 +26,7 @@ class Challenge:
 
 def publication_errors(
     finding: Finding, reviews: tuple[Challenge, ...], *, sampling: SamplingAudit | None = None,
+    answer_proof: AnswerProof | None = None,
 ) -> list[str]:
     errors = []
     if not finding.id.strip() or finding.agent not in (*range(1, 21), *range(22, 34)):
@@ -35,6 +38,21 @@ def publication_errors(
         or not finding.source_id.strip() or sampling.permitted_scope != "interview"
     ):
         errors.append("whole-interview scope requires a matching complete sampling audit")
+    if finding.kind not in {"general", "answer_mismatch"}:
+        errors.append("invalid finding kind")
+    if finding.kind == "answer_mismatch":
+        if finding.scope != "segment" or answer_proof is None:
+            errors.append("answer mismatch requires a segment-level evidence card")
+        else:
+            try:
+                verdict = evaluate_answer_proof(answer_proof)
+            except ValueError as exc:
+                errors.append("invalid answer evidence: " + str(exc))
+            else:
+                if verdict not in PUBLISHABLE_MISMATCHES:
+                    errors.append("answer mismatch is not established in this window")
+                if not set(answer_proof.evidence_refs).issubset(finding.evidence):
+                    errors.append("finding must cite the evidence card's question and replies")
     if not any(e.strip() for e in finding.evidence):
         errors.append("missing evidence")
     relevant = [r for r in reviews if r.finding_id == finding.id]

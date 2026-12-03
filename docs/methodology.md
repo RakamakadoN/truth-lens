@@ -27,3 +27,6 @@ A same-topic interviewer aside is not a topic change or reopening. A later subst
 
 ## Calibration and sampling
 Compare independent, same-rubric labels on identical units; disclose paired and missing counts and retain disagreements. Audit question selection separately from how fully each individual question was answered. A partial sample cannot support whole-interview claims. The checks are structural; there is no validated human agreement estimate yet.
+
+## Answer-proof protocol
+[Answer proof](answer-proof.ru.md) requires paired quotes, exact requested and supplied targets, a named gap, and the observation-window check for a material mismatch. A shared topic is not the same as the requested answer. Practical details are mandatory only where the question calls for them.
