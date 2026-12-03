@@ -29,7 +29,7 @@ def publication_errors(
     answer_proof: AnswerProof | None = None,
 ) -> list[str]:
     errors = []
-    if not finding.id.strip() or finding.agent not in (*range(1, 21), *range(22, 34)):
+    if not finding.id.strip() or finding.agent not in (*range(1, 21), *range(22, 41)):
         errors.append("invalid finding identity")
     if finding.scope not in {"segment", "sample", "interview"}:
         errors.append("invalid finding scope")

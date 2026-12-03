@@ -30,3 +30,6 @@ Compare independent, same-rubric labels on identical units; disclose paired and 
 
 ## Answer-proof protocol
 [Answer proof](answer-proof.ru.md) requires paired quotes, exact requested and supplied targets, a named gap, and the observation-window check for a material mismatch. A shared topic is not the same as the requested answer. Practical details are mandatory only where the question calls for them.
+
+## Language and lived context
+The [seven additional lenses](language-and-lived-context.ru.md) start with the exact wording and distinguish textual cues from hypotheses, shared history from particular experiences, and announced measures from verified effects on wellbeing and families.

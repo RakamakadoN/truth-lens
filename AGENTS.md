@@ -22,3 +22,5 @@ Agents 26–31 offer complementary perspectives, not simulated demographics or v
 Agent 32 checks same-rubric annotation consistency and preserves disagreement. Agent 33 audits source coverage and selection independently of response coverage. Require a source-matched complete question inventory before publishing a whole-interview finding; all findings still require Agents 21 and 15.
 
 Use the [answer-proof protocol](docs/answer-proof.ru.md) for every material claim of non-answer, partial coverage, or substitution. Publish it as an answer-mismatch finding with a linked question and reply record, and recheck the observation through Agent 22 before finalizing.
+
+Agents 34–40 separate wording, literary and translation context, implied readings, subtle cues, historical perspectives, wellbeing, and household effects. Use the evidence gate. No inferred private motives, one national mentality, or unsupported population-level or family claims.
