@@ -10,3 +10,5 @@ Agent 18 renders evidence-linked ordinal topical relations, never personal ratin
 Agent 19 audits historical financial claims with period-matched evidence; separate observed prices from estimates, and price gaps from allegations. Agent 15 checks comparability and provenance before finalization.
 
 Agent 20 performs source acquisition before transcription and records coverage gaps. Agent 21 independently challenges all material conclusions; originating agents defend, revise or withdraw with evidence. Agent 15 adjudicates and preserves unresolved objections. Default maximum three rounds; unsupported material conclusions are withheld. The critic must substantiate objections and may be rebutted.
+
+Agent 22 keeps a question open until the observation window closes, logs topic returns and separates a mention from an answer. Agent 23 checks proposed readings against the respondent’s words, preserving qualifications and rejecting unsupported intent attribution. Both send evidence-linked findings to Agents 21 and 15; neither role verifies facts or overrides the final arbiter.

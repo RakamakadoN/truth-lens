@@ -20,7 +20,7 @@ class Challenge:
 
 def publication_errors(finding: Finding, reviews: tuple[Challenge, ...]) -> list[str]:
     errors = []
-    if not finding.id.strip() or not 1 <= finding.agent <= 20:
+    if not finding.id.strip() or finding.agent not in (*range(1, 21), 22, 23):
         errors.append("invalid finding identity")
     if not any(e.strip() for e in finding.evidence):
         errors.append("missing evidence")
