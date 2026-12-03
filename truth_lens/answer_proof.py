@@ -26,6 +26,8 @@ class EvidenceSpan:
     quote: str
     # Optional annotated identity of the person speaking these words in the source.
     speaker_id: str | None = None
+    # Optional positive ordinal of a distinct excerpt within this transcript. Not a timecode.
+    source_position: int | None = None
 
 
 @dataclass(frozen=True)
@@ -105,6 +107,19 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
         if not framing.focus.strip() or framing.evidence is None:
             raise ValueError("a framing qualification needs a specific focus and evidence")
         spans += (framing.evidence,)
+    # Only the current exchange has a single ordering domain. Prior or framing
+    # evidence can come from elsewhere and is not placed on this timeline.
+    sequence = (proof.question, *proof.replies)
+    if followup is not None:
+        sequence += (followup.question,)
+    if proof.later_answer is not None:
+        sequence += (proof.later_answer,)
+    positions = tuple(span.source_position for span in sequence)
+    if any(pos is not None for pos in positions):
+        if any(type(pos) is not int or pos < 1 for pos in positions) or any(
+            left >= right for left, right in zip(positions, positions[1:])
+        ):
+            raise ValueError("source order needs strictly increasing positive excerpt positions")
     if any(not (s.ref.strip() and s.quote.strip()) for s in spans):
         raise ValueError("evidence needs a reference and exact excerpt")
     if len(set(proof.evidence_refs)) != len(spans):
