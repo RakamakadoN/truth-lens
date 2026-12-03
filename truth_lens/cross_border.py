@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 Basis = Literal["documented", "inferred", "unknown"]
+ResponseCoverage = Literal["not_assessed", "on_record", "source_gap", "not_asked"]
 CROSS_BORDER_AGENTS = frozenset({42, 43, 44})
 
 
@@ -16,6 +17,8 @@ class CountryView:
     evidence: tuple[str, ...] = ()
     alternative: str = ""
     check: str = ""
+    response_coverage: ResponseCoverage = "not_assessed"
+    exchange_ref: str = ""
 
 
 @dataclass(frozen=True)
@@ -36,7 +39,7 @@ class CrossBorderReview:
 
     @property
     def evidence_refs(self) -> frozenset[str]:
-        return frozenset(s for row in self.positions for s in row.evidence if s.strip())
+        return frozenset(s for row in self.positions for s in (*row.evidence, row.exchange_ref) if s.strip())
 
 
 def cross_border_errors(review: CrossBorderReview) -> list[str]:
@@ -63,6 +66,12 @@ def cross_border_errors(review: CrossBorderReview) -> list[str]:
                 errors.append("documented and inferred entries need a statement and source")
             if row.basis == "inferred" and not (row.alternative.strip() and row.check.strip()):
                 errors.append("inferences need an alternative and a way to check it")
+        if row.response_coverage not in {"not_assessed", "on_record", "source_gap", "not_asked"}:
+            errors.append("unknown coverage for the exchange")
+        elif row.response_coverage != "not_assessed" and not row.exchange_ref.strip():
+            errors.append("cite the reply, source gap or original question for exchange coverage")
+        elif row.response_coverage == "on_record" and row.exchange_ref not in row.evidence:
+            errors.append("on-record response must cite the actual reply in the evidence")
     if review.scenario is not None:
         s = review.scenario
         if review.agent != 44:
