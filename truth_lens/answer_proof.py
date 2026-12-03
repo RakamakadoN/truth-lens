@@ -8,6 +8,7 @@ Relation = Literal[
     "premise_disputed", "explicit_uncertainty", "explicit_refusal", "unknown",
 ]
 Window = Literal["open", "complete", "source_gap"]
+AnswerTiming = Literal["same_turn", "later_turn"]
 Verdict = Literal[
     "pending", "insufficient", "answered", "answered_later", "partial",
     "answered_other_question", "not_answered", "premise_disputed",
@@ -34,6 +35,7 @@ class AnswerProof:
     window: Window
     gap: str = ""
     later_answer: EvidenceSpan | None = None
+    later_answer_timing: AnswerTiming = "later_turn"
 
     @property
     def evidence_refs(self) -> tuple[str, ...]:
@@ -57,10 +59,14 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
     r = proof.relation
     if r not in {"matched", "unknown"} | _MISMATCH | _EXPLICIT:
         raise ValueError("unknown answer relation")
+    if proof.later_answer_timing not in {"same_turn", "later_turn"}:
+        raise ValueError("unknown timing for the resolving excerpt")
+    if proof.later_answer_timing == "same_turn" and proof.later_answer is None:
+        raise ValueError("same-turn resolution requires its own excerpt")
     if proof.window == "source_gap":
         return "insufficient"
     if proof.later_answer is not None:
-        return "answered_later"
+        return "answered" if proof.later_answer_timing == "same_turn" else "answered_later"
     if r == "unknown" or not proof.replies:
         return "insufficient"
     if r in _MISMATCH and proof.window == "open":

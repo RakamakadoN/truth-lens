@@ -31,6 +31,30 @@ class AnswerProofTests(unittest.TestCase):
         later = EvidenceSpan("a:4", "It is scheduled to reopen Monday.")
         self.assertEqual(evaluate_answer_proof(replace(self.p, later_answer=later)), "answered_later")
 
+    def test_qualified_forecast_in_same_turn_overrides_initial_refusal(self):
+        p = AnswerProof(
+            EvidenceSpan("q:10", "Will the observatory open in the next year?"),
+            (EvidenceSpan("a:11", "I would rather not predict it."),),
+            "forecast within one year", "", "explicit_refusal", "complete",
+            later_answer=EvidenceSpan("a:12", "I do not expect it to open in that year."),
+            later_answer_timing="same_turn",
+        )
+        self.assertEqual(evaluate_answer_proof(p), "answered")
+        self.assertEqual(p.evidence_refs, ("q:10", "a:11", "a:12"))
+        self.assertEqual(evaluate_answer_proof(replace(p, window="source_gap")), "insufficient")
+        self.assertEqual(evaluate_answer_proof(replace(p, later_answer_timing="later_turn")), "answered_later")
+        with self.assertRaises(ValueError):
+            evaluate_answer_proof(replace(p, later_answer=None))
+        with self.assertRaises(ValueError):
+            evaluate_answer_proof(replace(p, later_answer_timing="guess"))
+
+    def test_limiting_comment_without_forecast_does_not_supersede_refusal(self):
+        p = replace(self.p, relation="explicit_refusal", gap="", replies=(
+            EvidenceSpan("a:2", "I would rather not predict it."),
+            EvidenceSpan("a:3", "The operating costs are high."),
+        ))
+        self.assertEqual(evaluate_answer_proof(p), "explicit_refusal")
+
     def test_uncertainty_refusal_and_premise_correction_remain_distinct(self):
         for relation in ("explicit_uncertainty", "explicit_refusal", "premise_disputed"):
             with self.subTest(relation=relation):
