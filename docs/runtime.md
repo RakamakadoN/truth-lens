@@ -5,3 +5,5 @@ The first executable component is a deterministic structural publication gate in
 Run `python -m unittest discover -s tests` from the repository root.
 
 Mirror’s helper validates interviewer-question annotations. The publication gate still requires critical review; neither helper detects provocation automatically.
+
+The contemporary-context helper compares explicit date windows and location evidence. It performs no live research and does not measure causal influence.

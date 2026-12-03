@@ -14,3 +14,5 @@ Agent 20 performs source acquisition before transcription and records coverage g
 Agent 22 keeps a question open until the observation window closes, logs topic returns and separates a mention from an answer. Agent 23 checks proposed readings against the respondent’s words, preserving qualifications and rejecting unsupported intent attribution. Both send evidence-linked findings to Agents 21 and 15; neither role verifies facts or overrides the final arbiter.
 
 Agent 24 reviews interviewer wording and proposed topic direction independently of response coverage. Keep quoted premises, observed uptake and alternative neutral readings separate; send findings through critic 21 and arbiter 15.
+
+Agent 25 reconstructs time-and-place context. Keep recording, occurrence and public availability separate; attach sources and local relevance; do not turn context into assertions of private knowledge or motive. Agent 21 challenges and Agent 15 adjudicates.
