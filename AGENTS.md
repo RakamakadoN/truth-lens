@@ -16,3 +16,5 @@ Agent 22 keeps a question open until the observation window closes, logs topic r
 Agent 24 reviews interviewer wording and proposed topic direction independently of response coverage. Keep quoted premises, observed uptake and alternative neutral readings separate; send findings through critic 21 and arbiter 15.
 
 Agent 25 reconstructs time-and-place context. Keep recording, occurrence and public availability separate; attach sources and local relevance; do not turn context into assertions of private knowledge or motive. Agent 21 challenges and Agent 15 adjudicates.
+
+Agents 26–31 offer complementary perspectives, not simulated demographics or votes. Distinguish observed statements from open questions and conditional scenarios. Use common source spans, preserve disagreements, and send material findings to Agents 21 and 15.

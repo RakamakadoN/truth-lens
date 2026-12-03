@@ -21,3 +21,6 @@ A same-topic interviewer aside is not a topic change or reopening. A later subst
 
 ## Time and place
 [Contemporary Context (25)](../agents/25-contemporary.md) records an interview’s recording window, timezone and relevant geography. Separate events that occurred from contemporaneously available information and later revisions. Distinguish direct references from contextual relevance; neither proves intent by itself.
+
+## Complementary perspectives
+[Agents 26–31](perspectives.md) share the same evidence and examine different questions. Assess their claims by evidence and counterexamples, not agreement or social authority.
