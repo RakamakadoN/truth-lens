@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from .answer_proof import AnswerProof, PUBLISHABLE_MISMATCHES, evaluate_answer_proof
+from .argument_review import ARGUMENT_AGENTS, ArgumentReview, argument_review_errors
 from .cross_border import CROSS_BORDER_AGENTS, CrossBorderReview, cross_border_errors
 from .sampling import SamplingAudit
 from .visual import VisualObservation, visual_errors
@@ -14,7 +15,7 @@ class Finding:
     evidence: tuple[str, ...]
     scope: Literal["segment", "sample", "interview"] = "segment"
     source_id: str = ""
-    kind: Literal["general", "answer_mismatch", "visual_observation", "cross_border"] = "general"
+    kind: Literal["general", "answer_mismatch", "visual_observation", "cross_border", "argument_review"] = "general"
 
 @dataclass(frozen=True)
 class Challenge:
@@ -29,10 +30,10 @@ class Challenge:
 def publication_errors(
     finding: Finding, reviews: tuple[Challenge, ...], *, sampling: SamplingAudit | None = None,
     answer_proof: AnswerProof | None = None, visual: VisualObservation | None = None,
-    cross_border: CrossBorderReview | None = None,
+    cross_border: CrossBorderReview | None = None, argument_review: ArgumentReview | None = None,
 ) -> list[str]:
     errors = []
-    if not finding.id.strip() or finding.agent not in (*range(1, 21), *range(22, 45)):
+    if not finding.id.strip() or finding.agent not in (*range(1, 21), *range(22, 49)):
         errors.append("invalid finding identity")
     if finding.scope not in {"segment", "sample", "interview"}:
         errors.append("invalid finding scope")
@@ -41,7 +42,7 @@ def publication_errors(
         or not finding.source_id.strip() or sampling.permitted_scope != "interview"
     ):
         errors.append("whole-interview scope requires a matching complete sampling audit")
-    if finding.kind not in {"general", "answer_mismatch", "visual_observation", "cross_border"}:
+    if finding.kind not in {"general", "answer_mismatch", "visual_observation", "cross_border", "argument_review"}:
         errors.append("invalid finding kind")
     if finding.kind == "answer_mismatch":
         if finding.scope != "segment" or answer_proof is None:
@@ -76,6 +77,15 @@ def publication_errors(
             errors.extend(cross_border_errors(cross_border))
             if not cross_border.evidence_refs or not cross_border.evidence_refs.issubset(finding.evidence):
                 errors.append("cite the sources for the cross-border record")
+    if finding.agent in ARGUMENT_AGENTS and finding.kind != "argument_review":
+        errors.append("argument-role findings require the argument review record")
+    if finding.kind == "argument_review":
+        if argument_review is None or argument_review.agent != finding.agent:
+            errors.append("argument finding requires the originating role's card")
+        else:
+            errors.extend(argument_review_errors(argument_review))
+            if not argument_review.evidence_refs or not argument_review.evidence_refs.issubset(finding.evidence):
+                errors.append("cite all sources used in the argument review")
     if not any(e.strip() for e in finding.evidence):
         errors.append("missing evidence")
     relevant = [r for r in reviews if r.finding_id == finding.id]

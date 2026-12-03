@@ -15,3 +15,5 @@ Calibration and sampling helpers operate on supplied annotations. A finding expl
 The nonverbal-observation helper checks manual annotations for known feature labels, visibility, timecodes and edition linkage. It does not read video frames or perform biometric or emotion analysis.
 
 The cross-border helper checks explicit actor positions, missing views, alternative hypotheses and scenario inputs. It neither searches for sources nor scores countries or predicts state actions.
+
+Argument review checks explicit affirmative and opposing evidence cards, and keeps sourced observations, claims and conditional impacts separate. It does not determine liability or impersonate the people involved.
