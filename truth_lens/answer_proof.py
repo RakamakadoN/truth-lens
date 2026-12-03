@@ -152,6 +152,8 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
         return "clarification_pending" if proof.window == "open" else "clarification_unresolved"
     if proof.window == "source_gap":
         return "insufficient"
+    if proof.later_answer_timing == "same_turn" and not proof.replies:
+        raise ValueError("same-turn resolution needs an observed initial reply excerpt")
     if proof.later_answer is not None:
         return "answered" if proof.later_answer_timing == "same_turn" else "answered_later"
     if r == "unknown" or not proof.replies:
