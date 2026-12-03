@@ -7,6 +7,7 @@ from typing import Literal
 TimeRelation = Literal["by_interview", "after_interview", "overlap", "unknown"]
 AreaRelation = Literal["local", "connected", "unrelated", "unknown"]
 Status = Literal["contemporaneous", "later_only", "out_of_scope", "uncertain"]
+ReleaseConfirmation = Literal["yes", "no", "uncertain"]
 
 
 @dataclass(frozen=True)
@@ -49,6 +50,7 @@ class ContextAssessment:
     status: Status
     occurrence: TimeRelation
     availability: TimeRelation
+    confirmed_by_release: ReleaseConfirmation = "uncertain"
 
 
 def _compare(event: TimeWindow | None, recording: TimeWindow | None) -> TimeRelation:
@@ -59,6 +61,19 @@ def _compare(event: TimeWindow | None, recording: TimeWindow | None) -> TimeRela
     if event.start > recording.end:
         return "after_interview"
     return "overlap"
+
+
+def _release_confirmation(anchor: InterviewAnchor, item: ContextItem) -> ReleaseConfirmation:
+    release = anchor.published
+    if release is None or (anchor.recorded is not None and release.end < anchor.recorded.start):
+        return "uncertain"
+    occurrence = _compare(item.occurred, release)
+    availability = _compare(item.public_from, release)
+    if "after_interview" in (occurrence, availability):
+        return "no"
+    if occurrence == availability == "by_interview":
+        return "yes"
+    return "uncertain"
 
 
 def assess_context(anchor: InterviewAnchor, item: ContextItem) -> ContextAssessment:
@@ -76,4 +91,4 @@ def assess_context(anchor: InterviewAnchor, item: ContextItem) -> ContextAssessm
         status = "contemporaneous"
     else:
         status = "uncertain"
-    return ContextAssessment(status, occurrence, availability)
+    return ContextAssessment(status, occurrence, availability, _release_confirmation(anchor, item))
