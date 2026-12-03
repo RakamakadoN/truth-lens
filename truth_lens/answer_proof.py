@@ -90,6 +90,9 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
         if (proof.relation != "prior_reference" or earlier.scope not in {"same_scope", "related_scope"}
                 or earlier.excerpt is None):
             raise ValueError("a prior-source assessment needs an excerpt and checked scope")
+        if (proof.respondent_id is not None and earlier.scope == "same_scope"
+                and earlier.excerpt.speaker_id != proof.respondent_id):
+            raise ValueError("a same-scope prior excerpt must be attributed to the declared respondent")
         spans += (earlier.excerpt,)
     followup = proof.clarification_followup
     if followup is not None:
