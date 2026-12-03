@@ -13,3 +13,5 @@ Break a compound question into separately answerable parts before assessing cove
 
 ## Returns and interpretation pressure
 Keep the original question components stable across later turns and separate a return from a substantive answer. Preserve incomplete source windows. Compare proposed meanings to the speaker’s actual words and qualifications, including any later clarification. Treat a challenged reading as distinct from a fact check. See [Agent 22](../agents/22-orbital.md) and [Agent 23](../agents/23-salt.md).
+
+A same-topic interviewer aside is not a topic change or reopening. A later substantive reply can resolve a question without a return across topics. Keep a separate supporting span for each resolved part. See [EXP-006](../experiments/EXP-006.md).
