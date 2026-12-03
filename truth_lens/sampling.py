@@ -12,6 +12,14 @@ class QuestionEntry:
     id: str
     status: SelectionStatus
     reason: str = ""
+    topic: str | None = None
+
+
+@dataclass(frozen=True)
+class TopicCoverage:
+    topic: str | None
+    listed: int
+    analyzed: int
 
 
 @dataclass(frozen=True)
@@ -21,6 +29,7 @@ class SamplingAudit:
     analyzed: int
     inventory_complete: bool
     omissions: tuple[QuestionEntry, ...]
+    by_topic: tuple[TopicCoverage, ...] = ()
 
     @property
     def permitted_scope(self) -> PermittedScope:
@@ -38,6 +47,7 @@ def audit_sampling(
         raise ValueError("source ID is required")
     seen = set()
     omissions = []
+    topic_counts: dict[str | None, tuple[int, int]] = {}
     for question in questions:
         ident = question.id.strip()
         if not ident or ident in seen:
@@ -49,5 +59,9 @@ def audit_sampling(
             if not question.reason.strip():
                 raise ValueError("give a reason for the omission")
             omissions.append(question)
+        topic = (question.topic or "").strip() or None
+        listed, analyzed = topic_counts.get(topic, (0, 0))
+        topic_counts[topic] = (listed + 1, analyzed + int(question.status == "analyzed"))
     return SamplingAudit(source_id, len(questions), len(questions) - len(omissions),
-                         inventory_complete, tuple(omissions))
+                         inventory_complete, tuple(omissions),
+                         tuple(TopicCoverage(topic, *counts) for topic, counts in topic_counts.items()))
