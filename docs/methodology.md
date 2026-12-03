@@ -24,3 +24,6 @@ A same-topic interviewer aside is not a topic change or reopening. A later subst
 
 ## Complementary perspectives
 [Agents 26–31](perspectives.md) share the same evidence and examine different questions. Assess their claims by evidence and counterexamples, not agreement or social authority.
+
+## Calibration and sampling
+Compare independent, same-rubric labels on identical units; disclose paired and missing counts and retain disagreements. Audit question selection separately from how fully each individual question was answered. A partial sample cannot support whole-interview claims. The checks are structural; there is no validated human agreement estimate yet.

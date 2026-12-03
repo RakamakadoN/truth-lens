@@ -7,7 +7,7 @@
 Open research framework for evidence-based analysis of public discourse. We examine words, not people. We identify question coverage, topic drift, factual evidence, historical statements and financial comparisons. We do not label people liars or infer private intent.
 
 ## Architecture
-31 specialist roles; independent fact-checking (10/16), historical statements (17), semantic cartography (18), financial auditing (19), final evidence reconciliation (15).
+33 specialist roles; independent fact-checking (10/16), historical statements (17), semantic cartography (18), financial auditing (19), final evidence reconciliation (15).
 
 ## Status
 Research foundation; runtime, MCP, web application and empirical validation are not implemented. See [agent contract](AGENTS.md) and [methodology](docs/methodology.md).
@@ -28,3 +28,5 @@ Agent 20 acquires and authenticates sources. Agent 21 challenges material findin
 [Agent 25: Contemporary Context](agents/25-contemporary.md) reconstructs the setting of an interview and separates what was public at recording from hindsight.
 
 Read the [six complementary perspectives](docs/perspectives.md) and their synthetic example.
+
+[Calibration (32)](agents/32-calibrator.md) compares independent annotations, and [Sampling audit (33)](agents/33-sampling-auditor.md) limits conclusions to the covered material.

@@ -18,3 +18,5 @@ Agent 24 reviews interviewer wording and proposed topic direction independently 
 Agent 25 reconstructs time-and-place context. Keep recording, occurrence and public availability separate; attach sources and local relevance; do not turn context into assertions of private knowledge or motive. Agent 21 challenges and Agent 15 adjudicates.
 
 Agents 26–31 offer complementary perspectives, not simulated demographics or votes. Distinguish observed statements from open questions and conditional scenarios. Use common source spans, preserve disagreements, and send material findings to Agents 21 and 15.
+
+Agent 32 checks same-rubric annotation consistency and preserves disagreement. Agent 33 audits source coverage and selection independently of response coverage. Require a source-matched complete question inventory before publishing a whole-interview finding; all findings still require Agents 21 and 15.

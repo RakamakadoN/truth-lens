@@ -9,3 +9,5 @@ Mirror’s helper validates interviewer-question annotations. The publication ga
 The contemporary-context helper compares explicit date windows and location evidence. It performs no live research and does not measure causal influence.
 
 The perspective helper checks explicit annotations and separates observations, hypotheses and scenarios. It does not orchestrate models or generate audience simulations.
+
+Calibration and sampling helpers operate on supplied annotations. A finding explicitly scoped to the interview requires a matching complete sampling audit; the gate does not authenticate reviewers, detect the scope of free text or verify the question inventory.
