@@ -24,3 +24,5 @@ Agent 32 checks same-rubric annotation consistency and preserves disagreement. A
 Use the [answer-proof protocol](docs/answer-proof.ru.md) for every material claim of non-answer, partial coverage, or substitution. Publish it as an answer-mismatch finding with a linked question and reply record, and recheck the observation through Agent 22 before finalizing.
 
 Agents 34–40 separate wording, literary and translation context, implied readings, subtle cues, historical perspectives, wellbeing, and household effects. Use the evidence gate. No inferred private motives, one national mentality, or unsupported population-level or family claims.
+
+Agent 41 logs only visible, timecoded movement and posture from an identified video edition and continuous shot. Unknown remains unknown. Do not infer a mental state, intention or truth from nonverbal cues, and do not use a visual clue as evidence that a question was evaded.

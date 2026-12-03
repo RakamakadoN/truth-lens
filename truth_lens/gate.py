@@ -4,6 +4,7 @@ from typing import Literal
 
 from .answer_proof import AnswerProof, PUBLISHABLE_MISMATCHES, evaluate_answer_proof
 from .sampling import SamplingAudit
+from .visual import VisualObservation, visual_errors
 
 @dataclass(frozen=True)
 class Finding:
@@ -12,7 +13,7 @@ class Finding:
     evidence: tuple[str, ...]
     scope: Literal["segment", "sample", "interview"] = "segment"
     source_id: str = ""
-    kind: Literal["general", "answer_mismatch"] = "general"
+    kind: Literal["general", "answer_mismatch", "visual_observation"] = "general"
 
 @dataclass(frozen=True)
 class Challenge:
@@ -26,10 +27,10 @@ class Challenge:
 
 def publication_errors(
     finding: Finding, reviews: tuple[Challenge, ...], *, sampling: SamplingAudit | None = None,
-    answer_proof: AnswerProof | None = None,
+    answer_proof: AnswerProof | None = None, visual: VisualObservation | None = None,
 ) -> list[str]:
     errors = []
-    if not finding.id.strip() or finding.agent not in (*range(1, 21), *range(22, 41)):
+    if not finding.id.strip() or finding.agent not in (*range(1, 21), *range(22, 42)):
         errors.append("invalid finding identity")
     if finding.scope not in {"segment", "sample", "interview"}:
         errors.append("invalid finding scope")
@@ -38,7 +39,7 @@ def publication_errors(
         or not finding.source_id.strip() or sampling.permitted_scope != "interview"
     ):
         errors.append("whole-interview scope requires a matching complete sampling audit")
-    if finding.kind not in {"general", "answer_mismatch"}:
+    if finding.kind not in {"general", "answer_mismatch", "visual_observation"}:
         errors.append("invalid finding kind")
     if finding.kind == "answer_mismatch":
         if finding.scope != "segment" or answer_proof is None:
@@ -53,6 +54,17 @@ def publication_errors(
                     errors.append("answer mismatch is not established in this window")
                 if not set(answer_proof.evidence_refs).issubset(finding.evidence):
                     errors.append("finding must cite the evidence card's question and replies")
+    if finding.agent == 41 and finding.kind != "visual_observation":
+        errors.append("Agent 41 findings must use the visual observation record")
+    if finding.kind == "visual_observation":
+        if finding.scope != "segment" or visual is None:
+            errors.append("visual finding requires a timecoded segment record")
+        else:
+            errors.extend(visual_errors(visual))
+            if visual.feature == "unknown":
+                errors.append("unobserved video feature is a limitation, not a finding")
+            if visual.source_id != finding.source_id or visual.evidence_ref not in finding.evidence:
+                errors.append("visual source and clip must match the finding")
     if not any(e.strip() for e in finding.evidence):
         errors.append("missing evidence")
     relevant = [r for r in reviews if r.finding_id == finding.id]
