@@ -41,6 +41,13 @@ class ClarificationFollowup:
 
 
 @dataclass(frozen=True)
+class FramingQualification:
+    # Human-annotated limitation on the framing, not a factual refutation.
+    focus: str
+    evidence: EvidenceSpan
+
+
+@dataclass(frozen=True)
 class AnswerProof:
     question: EvidenceSpan
     replies: tuple[EvidenceSpan, ...]
@@ -53,13 +60,15 @@ class AnswerProof:
     later_answer_timing: AnswerTiming = "later_turn"
     prior_reference: PriorReference | None = None
     clarification_followup: ClarificationFollowup | None = None
+    framing_qualification: FramingQualification | None = None
 
     @property
     def evidence_refs(self) -> tuple[str, ...]:
         later = (self.later_answer,) if self.later_answer else ()
         earlier = (self.prior_reference.excerpt,) if self.prior_reference and self.prior_reference.excerpt is not None else ()
         followup = (self.clarification_followup.question,) if self.clarification_followup else ()
-        return tuple(s.ref for s in (self.question, *self.replies, *later, *earlier, *followup))
+        frame = (self.framing_qualification.evidence,) if self.framing_qualification else ()
+        return tuple(s.ref for s in (self.question, *self.replies, *later, *earlier, *followup, *frame))
 
 
 def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
@@ -79,6 +88,11 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
                 or followup.question is None):
             raise ValueError("a clarification needs a follow-up question and checked scope")
         spans += (followup.question,)
+    framing = proof.framing_qualification
+    if framing is not None:
+        if not framing.focus.strip() or framing.evidence is None:
+            raise ValueError("a framing qualification needs a specific focus and evidence")
+        spans += (framing.evidence,)
     if any(not (s.ref.strip() and s.quote.strip()) for s in spans):
         raise ValueError("evidence needs a reference and exact excerpt")
     if len(set(proof.evidence_refs)) != len(spans):
