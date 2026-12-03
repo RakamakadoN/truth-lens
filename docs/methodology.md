@@ -33,3 +33,7 @@ Compare independent, same-rubric labels on identical units; disclose paired and 
 
 ## Language and lived context
 The [seven additional lenses](language-and-lived-context.ru.md) start with the exact wording and distinguish textual cues from hypotheses, shared history from particular experiences, and announced measures from verified effects on wellbeing and families.
+
+## Speaker attribution on answer spans
+
+An interviewer’s scope clarification or suggested answer is not evidence that the respondent answered. For a source with known speakers, annotate the respondent identity and assign each reply and resolving excerpt to its observed speaker. In the optional speaker-checked path, an unassigned reply or a reply attributed to someone else cannot establish coverage. Keep scope, attribution and factual verification separate; the validator checks the submitted labels, not the transcript or audio itself. See [EXP-017](../experiments/EXP-017.md).

@@ -24,6 +24,8 @@ PUBLISHABLE_MISMATCHES = frozenset({"partial", "answered_other_question", "not_a
 class EvidenceSpan:
     ref: str
     quote: str
+    # Optional annotated identity of the person speaking these words in the source.
+    speaker_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,7 @@ class AnswerProof:
     prior_reference: PriorReference | None = None
     clarification_followup: ClarificationFollowup | None = None
     framing_qualification: FramingQualification | None = None
+    respondent_id: str | None = None
 
     @property
     def evidence_refs(self) -> tuple[str, ...]:
@@ -76,6 +79,12 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
     spans = (proof.question, *proof.replies)
     if proof.later_answer is not None:
         spans += (proof.later_answer,)
+    if proof.respondent_id is not None:
+        if not proof.respondent_id.strip() or proof.respondent_id != proof.respondent_id.strip():
+            raise ValueError("respondent identity must be a nonblank canonical label")
+        reply_spans = spans[1:]
+        if any(span.speaker_id != proof.respondent_id for span in reply_spans):
+            raise ValueError("reply and resolution evidence must be attributed to the declared respondent")
     earlier = proof.prior_reference
     if earlier is not None:
         if (proof.relation != "prior_reference" or earlier.scope not in {"same_scope", "related_scope"}
