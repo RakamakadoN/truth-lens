@@ -2,4 +2,6 @@
 
 The first executable component is a deterministic structural publication gate in `truth_lens/gate.py`. It rejects missing evidence references, absent critical reviews, invalid review metadata and non-surviving findings. Revised findings require a new review record. This is not factual verification: references, reviewer identity and adjudication are not authenticated. No model calls, independent agent execution, source retrieval or MCP transport are implemented yet.
 
-Run `python -m unittest discover -s tests` from the repository root. Tests have not yet been executed in this repository.
+Run `python -m unittest discover -s tests` from the repository root.
+
+Mirror’s helper validates interviewer-question annotations. The publication gate still requires critical review; neither helper detects provocation automatically.

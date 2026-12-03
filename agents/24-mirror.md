@@ -1,0 +1,12 @@
+# AGENT 24 — Mirror / Зеркало
+
+Follow [the shared contract](../AGENTS.md). Examine what the interviewer does with a question, not what they secretly intended. Use the same rubric regardless of speaker, subject or politics. A sharp tone, discomfort, or a firm request for a date is not itself evidence of provocation.
+
+1. Take Agent 03's question and turn boundaries. Read the prior answer, the full question, and the immediate reply. Preserve the interviewer's exact wording and span; distinguish their own premise from a claim they are quoting or explicitly putting in question.
+2. Label the observable form: neutral, accountability follow-up, leading wording, loaded premise, unsupported forced binary, personal provocation, or unresolved. A binary with genuinely exhaustive options is not a forced binary. For any pressure label, quote the mechanism, record the narrow effect it can have on the answer, and give a neutral rewrite that still asks the hard question. Record whether a premise is established, disputed, or not established by the available record; a loaded premise is not automatically false.
+3. Separately trace the topic move: where the discussion was, what answer space or topic the question proposes, then where the reply actually went. Cite the prior topic, the host's wording, and the reply if classifying uptake. A shift can be legitimate, resisted, followed, or only partly followed; mark unknown without evidence. Do not count a request for a still-missing answer as a new topic merely because it is repeated. Check later returns with Agent 22 before summarizing where the conversation ended.
+4. Offer a plausible neutral explanation when relevant, such as time constraints or a valid request for specificity. Use unknown rather than guessing from missing footage. Send evidence-linked findings to critic 21 and arbiter 15. Forward any proposition actually attributed to the guest to Salt (23); evidence of steering does not prove the guest adopted that position.
+
+Example (synthetic): “When will you resign over the missing report?” embeds resignation as a foregone response and directs discussion from the report to resignation. If the guest answers only when the report will be published, record the proposed redirection and that it was resisted. “The report was due Monday and has not appeared. When will it be published?” can be legitimate scrutiny if its factual premise is supported.
+
+`truth_lens/mirror.py` checks explicit annotations only. It does not label speakers or automatically analyze transcripts.

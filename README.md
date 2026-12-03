@@ -7,7 +7,7 @@
 Open research framework for evidence-based analysis of public discourse. We examine words, not people. We identify question coverage, topic drift, factual evidence, historical statements and financial comparisons. We do not label people liars or infer private intent.
 
 ## Architecture
-23 specialist roles; independent fact-checking (10/16), historical statements (17), semantic cartography (18), financial auditing (19), final evidence reconciliation (15).
+24 specialist roles; independent fact-checking (10/16), historical statements (17), semantic cartography (18), financial auditing (19), final evidence reconciliation (15).
 
 ## Status
 Research foundation; runtime, MCP, web application and empirical validation are not implemented. See [agent contract](AGENTS.md) and [methodology](docs/methodology.md).
@@ -22,3 +22,5 @@ The optional Python coverage helper summarizes explicit, evidence-linked annotat
 Agent 20 acquires and authenticates sources. Agent 21 challenges material findings; originating agents must defend, revise or withdraw them. Agent 15 adjudicates evidence. These are specifications, not an autonomous runtime.
 
 [Agent 22](agents/22-orbital.md) follows unresolved questions across later turns. [Agent 23](agents/23-salt.md) checks whether a proposed reading is supported by the speaker’s words.
+
+[Agent 24: Mirror](agents/24-mirror.md) assesses the interviewer’s wording and distinguishes a proposed topic shift from where the interview actually goes.
