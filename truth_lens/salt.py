@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from typing import Literal
 
 Status = Literal["supported", "qualified", "not_supported", "unresolved"]
+SpanUse = Literal["own_statement", "reported", "explicit_adoption", "unclear"]
+ClaimScope = Literal["own_position", "reported_statement"]
 _FLAGS = frozenset({
     "dropped_qualification", "question_as_position", "scope_expansion",
     "certainty_inflation", "unsupported_intent",
@@ -20,10 +22,12 @@ class Interpretation:
     status: Status
     flags: tuple[str, ...] = ()
     alternative: str = ""
+    claim_scope: ClaimScope = "own_position"
 
 
 def interpretation_errors(
     record: Interpretation, *, speaker_by_span: Mapping[str, str] | None = None,
+    use_by_span: Mapping[str, SpanUse] | None = None,
 ) -> list[str]:
     errors = []
     if not record.proposer.strip() or not record.attributed_to.strip():
@@ -41,6 +45,20 @@ def interpretation_errors(
                 errors.append(f"unverified speaker for respondent span: {span}")
             elif owner != record.attributed_to:
                 errors.append(f"respondent span belongs to a different speaker: {span}")
+    if record.claim_scope not in ("own_position", "reported_statement"):
+        errors.append("unknown claim scope")
+    if record.status != "unresolved" and (use_by_span is not None or record.claim_scope == "reported_statement"):
+        if speaker_by_span is None or use_by_span is None:
+            errors.append("quote-scope check requires both speaker and span-use maps")
+        else:
+            uses = [use_by_span.get(span) for span in record.respondent_spans]
+            for span, use in zip(record.respondent_spans, uses):
+                if use not in ("own_statement", "reported", "explicit_adoption"):
+                    errors.append(f"unverified speech scope for respondent span: {span}")
+            admissible = ({"own_statement", "explicit_adoption"} if record.claim_scope == "own_position"
+                          else {"reported", "explicit_adoption"})
+            if record.status == "supported" and not any(use in admissible for use in uses):
+                errors.append("no respondent evidence supporting the declared claim scope")
     if set(record.flags) - _FLAGS:
         errors.append("unknown overreach flag")
     if record.flags and record.status == "supported":
