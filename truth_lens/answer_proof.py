@@ -66,6 +66,8 @@ class AnswerProof:
     clarification_followup: ClarificationFollowup | None = None
     framing_qualification: FramingQualification | None = None
     respondent_id: str | None = None
+    # An explicit related scope preserves the quote without closing this component.
+    later_answer_scope: Literal["same_scope", "related_scope"] = "same_scope"
 
     @property
     def evidence_refs(self) -> tuple[str, ...]:
@@ -135,17 +137,22 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
         raise ValueError("unknown timing for the resolving excerpt")
     if proof.later_answer_timing == "same_turn" and proof.later_answer is None:
         raise ValueError("same-turn resolution requires its own excerpt")
+    if proof.later_answer_scope not in {"same_scope", "related_scope"}:
+        raise ValueError("unknown later answer scope")
+    if proof.later_answer_scope == "related_scope" and proof.later_answer is None:
+        raise ValueError("related later answer scope requires an excerpt")
+    has_resolution = proof.later_answer is not None and proof.later_answer_scope == "same_scope"
     if r == "clarification_requested":
         if not proof.gap.strip():
             raise ValueError("name the exact ambiguity that prompted the clarification")
-        if proof.later_answer is not None and (
+        if has_resolution and (
             not proof.replies or followup is None or followup.scope != "same_scope"
             or proof.later_answer_timing != "later_turn"
         ):
             raise ValueError("resolution requires an observed clarification and a same-scope later exchange")
         if proof.window == "source_gap" or not proof.replies:
             return "insufficient"
-        if proof.later_answer is not None:
+        if has_resolution:
             return "answered_later"
         if followup is not None and followup.scope == "changed_scope":
             return "clarification_rescoped"
@@ -154,7 +161,7 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
         return "insufficient"
     if proof.later_answer_timing == "same_turn" and not proof.replies:
         raise ValueError("same-turn resolution needs an observed initial reply excerpt")
-    if proof.later_answer is not None:
+    if has_resolution:
         return "answered" if proof.later_answer_timing == "same_turn" else "answered_later"
     if r == "unknown" or not proof.replies:
         return "insufficient"
