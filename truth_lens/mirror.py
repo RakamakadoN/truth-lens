@@ -9,6 +9,7 @@ Form = Literal[
 ]
 PremiseStatus = Literal["not_applicable", "unestablished", "disputed", "established"]
 Uptake = Literal["unknown", "followed", "partly_followed", "resisted"]
+Disposition = Literal["unknown", "confirmed", "qualified", "declined"]
 _PRESSURE_FORMS = {"leading", "loaded_premise", "forced_binary", "personal_provocation"}
 
 
@@ -22,6 +23,16 @@ class TopicMove:
 
 
 @dataclass(frozen=True)
+class AnswerFrame:
+    """A candidate answer explicitly offered in the host's turn."""
+
+    candidate: str
+    disposition: Disposition = "unknown"
+    response_span: str = ""
+    reply_reading: str = ""
+
+
+@dataclass(frozen=True)
 class QuestionReview:
     question_span: str
     form: Form
@@ -32,6 +43,7 @@ class QuestionReview:
     premise_evidence: tuple[str, ...] = ()
     move: TopicMove | None = None
     context_complete: bool = True
+    answer_frame: AnswerFrame | None = None
 
 
 def question_review_errors(review: QuestionReview) -> list[str]:
@@ -63,4 +75,14 @@ def question_review_errors(review: QuestionReview) -> list[str]:
             errors.append("unknown topic uptake")
         if move.uptake != "unknown" and not move.response_span.strip():
             errors.append("a claim about uptake needs a response reference")
+    if review.answer_frame is not None:
+        frame = review.answer_frame
+        if not frame.candidate.strip():
+            errors.append("record the specific candidate answer")
+        if frame.disposition not in {"unknown", "confirmed", "qualified", "declined"}:
+            errors.append("unknown answer-frame disposition")
+        if frame.disposition != "unknown" and not frame.response_span.strip():
+            errors.append("answer-frame disposition requires a reply reference")
+        if frame.disposition == "qualified" and not frame.reply_reading.strip():
+            errors.append("describe how the reply narrows or qualifies the candidate")
     return errors
