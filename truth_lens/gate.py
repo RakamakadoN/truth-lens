@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from .answer_proof import AnswerProof, PUBLISHABLE_MISMATCHES, evaluate_answer_proof
+from .cross_border import CROSS_BORDER_AGENTS, CrossBorderReview, cross_border_errors
 from .sampling import SamplingAudit
 from .visual import VisualObservation, visual_errors
 
@@ -13,7 +14,7 @@ class Finding:
     evidence: tuple[str, ...]
     scope: Literal["segment", "sample", "interview"] = "segment"
     source_id: str = ""
-    kind: Literal["general", "answer_mismatch", "visual_observation"] = "general"
+    kind: Literal["general", "answer_mismatch", "visual_observation", "cross_border"] = "general"
 
 @dataclass(frozen=True)
 class Challenge:
@@ -28,9 +29,10 @@ class Challenge:
 def publication_errors(
     finding: Finding, reviews: tuple[Challenge, ...], *, sampling: SamplingAudit | None = None,
     answer_proof: AnswerProof | None = None, visual: VisualObservation | None = None,
+    cross_border: CrossBorderReview | None = None,
 ) -> list[str]:
     errors = []
-    if not finding.id.strip() or finding.agent not in (*range(1, 21), *range(22, 42)):
+    if not finding.id.strip() or finding.agent not in (*range(1, 21), *range(22, 45)):
         errors.append("invalid finding identity")
     if finding.scope not in {"segment", "sample", "interview"}:
         errors.append("invalid finding scope")
@@ -39,7 +41,7 @@ def publication_errors(
         or not finding.source_id.strip() or sampling.permitted_scope != "interview"
     ):
         errors.append("whole-interview scope requires a matching complete sampling audit")
-    if finding.kind not in {"general", "answer_mismatch", "visual_observation"}:
+    if finding.kind not in {"general", "answer_mismatch", "visual_observation", "cross_border"}:
         errors.append("invalid finding kind")
     if finding.kind == "answer_mismatch":
         if finding.scope != "segment" or answer_proof is None:
@@ -65,6 +67,15 @@ def publication_errors(
                 errors.append("unobserved video feature is a limitation, not a finding")
             if visual.source_id != finding.source_id or visual.evidence_ref not in finding.evidence:
                 errors.append("visual source and clip must match the finding")
+    if finding.agent in CROSS_BORDER_AGENTS and finding.kind != "cross_border":
+        errors.append("country-perspective findings must use the cross-border record")
+    if finding.kind == "cross_border":
+        if cross_border is None or cross_border.agent != finding.agent:
+            errors.append("cross-border finding needs the originating role's record")
+        else:
+            errors.extend(cross_border_errors(cross_border))
+            if not cross_border.evidence_refs or not cross_border.evidence_refs.issubset(finding.evidence):
+                errors.append("cite the sources for the cross-border record")
     if not any(e.strip() for e in finding.evidence):
         errors.append("missing evidence")
     relevant = [r for r in reviews if r.finding_id == finding.id]

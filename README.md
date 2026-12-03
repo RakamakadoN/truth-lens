@@ -7,7 +7,7 @@
 Open research framework for evidence-based analysis of public discourse. We examine words, not people. We identify question coverage, topic drift, factual evidence, historical statements and financial comparisons. We do not label people liars or infer private intent.
 
 ## Architecture
-41 specialist roles; independent fact-checking (10/16), historical statements (17), semantic cartography (18), financial auditing (19), final evidence reconciliation (15).
+44 specialist roles; independent fact-checking (10/16), historical statements (17), semantic cartography (18), financial auditing (19), final evidence reconciliation (15).
 
 ## Status
 Research foundation; runtime, MCP, web application and empirical validation are not implemented. See [agent contract](AGENTS.md) and [methodology](docs/methodology.md).
@@ -34,3 +34,5 @@ Read the [six complementary perspectives](docs/perspectives.md) and their synthe
 [Language and lived context (34–40)](docs/language-and-lived-context.ru.md) separates literal meaning, cues, cultural history, wellbeing and family impact.
 
 [Nonverbal observer (41)](agents/41-nonverbal-observer.md) records visible behavior with clip references and timecodes, not psychological judgments.
+
+[Cross-border comparisons (42–44)](docs/cross-border.ru.md) distinguish documented views, inferred interests and conditional geopolitical scenarios.

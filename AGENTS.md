@@ -26,3 +26,5 @@ Use the [answer-proof protocol](docs/answer-proof.ru.md) for every material clai
 Agents 34–40 separate wording, literary and translation context, implied readings, subtle cues, historical perspectives, wellbeing, and household effects. Use the evidence gate. No inferred private motives, one national mentality, or unsupported population-level or family claims.
 
 Agent 41 logs only visible, timecoded movement and posture from an identified video edition and continuous shot. Unknown remains unknown. Do not infer a mental state, intention or truth from nonverbal cues, and do not use a visual clue as evidence that a question was evaded.
+
+Agents 42–44 use [sourced cross-border records](docs/cross-border.ru.md). Identify institution and comparison period; do not treat an official voice as a population, a possible benefit as a proven motive, or a conditional scenario as an observed outcome.
