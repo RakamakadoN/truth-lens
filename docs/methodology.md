@@ -11,6 +11,8 @@ TL-028–034: separate evidence vintages, inflation rates and price levels, trad
 
 Break a compound question into separately answerable parts before assessing coverage. For each part, distinguish a direct answer, a premise dispute, explicit uncertainty, explicit refusal, omitted and unobserved. Cite a response span for a positive annotation. Mark a part omitted only after observing the complete relevant response; missing footage or transcript text is unobserved. A dispute does not on its own verify the premise as false. Refusal or uncertainty can be explicit without supplying the requested content. For the coverage summary, retain any separate omissions; do not treat a disputed premise as automatically full coverage or evasion. The optional deterministic helper operates on explicit annotations, not raw transcripts. See [EXP-005](../experiments/EXP-005.md).
 
+A short negative or frequency reply can answer the narrow question that licenses it without settling a neighboring broader characterization. If the narrower formulation may instead restate the broader question, preserve that ambiguity rather than recording a definite omission. A subsequent reason for a group-level remark is neither an answer about the individual's own traits nor independent evidence about the group. See [EXP-028](../experiments/EXP-028.md).
+
 ## Returns and interpretation pressure
 Keep the original question components stable across later turns and separate a return from a substantive answer. Preserve incomplete source windows. Compare proposed meanings to the speaker’s actual words and qualifications, including any later clarification. Treat a challenged reading as distinct from a fact check. See [Agent 22](../agents/22-orbital.md) and [Agent 23](../agents/23-salt.md).
 
