@@ -53,6 +53,8 @@ def publication_errors(
             except ValueError as exc:
                 errors.append("invalid answer evidence: " + str(exc))
             else:
+                if answer_proof.question.source_id is not None and answer_proof.question.source_id != finding.source_id:
+                    errors.append("answer card transcript edition must match the finding")
                 if verdict not in PUBLISHABLE_MISMATCHES:
                     errors.append("answer mismatch is not established in this window")
                 if not set(answer_proof.evidence_refs).issubset(finding.evidence):

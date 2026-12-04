@@ -28,6 +28,8 @@ class EvidenceSpan:
     speaker_id: str | None = None
     # Optional positive ordinal of a distinct excerpt within this transcript. Not a timecode.
     source_position: int | None = None
+    # Optional canonical identity of the specific transcript edition.
+    source_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -116,6 +118,13 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
         sequence += (followup.question,)
     if proof.later_answer is not None:
         sequence += (proof.later_answer,)
+    source_ids = tuple(span.source_id for span in sequence)
+    if any(source_id is not None for source_id in source_ids) and any(
+        not isinstance(source_id, str) or not source_id.strip()
+        or source_id != source_id.strip() or source_id != source_ids[0]
+        for source_id in source_ids
+    ):
+        raise ValueError("current exchange must use one transcript edition")
     positions = tuple(span.source_position for span in sequence)
     if any(pos is not None for pos in positions):
         if any(type(pos) is not int or pos < 1 for pos in positions) or any(
