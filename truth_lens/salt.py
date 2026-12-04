@@ -28,6 +28,7 @@ class Interpretation:
 def interpretation_errors(
     record: Interpretation, *, speaker_by_span: Mapping[str, str] | None = None,
     use_by_span: Mapping[str, SpanUse] | None = None,
+    adoption_by_span: Mapping[str, str] | None = None,
 ) -> list[str]:
     errors = []
     if not record.proposer.strip() or not record.attributed_to.strip():
@@ -47,7 +48,9 @@ def interpretation_errors(
                 errors.append(f"respondent span belongs to a different speaker: {span}")
     if record.claim_scope not in ("own_position", "reported_statement"):
         errors.append("unknown claim scope")
-    if record.status != "unresolved" and (use_by_span is not None or record.claim_scope == "reported_statement"):
+    if record.status != "unresolved" and (
+        use_by_span is not None or adoption_by_span is not None or record.claim_scope == "reported_statement"
+    ):
         if speaker_by_span is None or use_by_span is None:
             errors.append("quote-scope check requires both speaker and span-use maps")
         else:
@@ -57,7 +60,15 @@ def interpretation_errors(
                     errors.append(f"unverified speech scope for respondent span: {span}")
             admissible = ({"own_statement", "explicit_adoption"} if record.claim_scope == "own_position"
                           else {"reported", "explicit_adoption"})
-            if record.status == "supported" and not any(use in admissible for use in uses):
+            # In an annotated interview, a nearby "yes" cannot endorse a
+            # different proposal by the same host or editorial narrator.
+            if record.status == "supported" and not any(
+                use in admissible and (
+                    use != "explicit_adoption" or adoption_by_span is None
+                    or adoption_by_span.get(span) in record.proposed_spans
+                )
+                for span, use in zip(record.respondent_spans, uses)
+            ):
                 errors.append("no respondent evidence supporting the declared claim scope")
     if set(record.flags) - _FLAGS:
         errors.append("unknown overreach flag")
