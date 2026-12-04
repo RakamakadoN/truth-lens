@@ -20,7 +20,7 @@ A same-topic interviewer aside is not a topic change or reopening. A later subst
 [Mirror (24)](../agents/24-mirror.md) separates observable question framing, premise support, proposed steering and actual uptake. A hard question and a topic change are not by themselves manipulation. Record wording, counter-reading and locally supported direction before review.
 
 ## Time and place
-[Contemporary Context (25)](../agents/25-contemporary.md) records an interview’s recording window, timezone and relevant geography. Separate events that occurred from contemporaneously available information and later revisions. Distinguish direct references from contextual relevance; neither proves intent by itself.
+[Contemporary Context (25)](../agents/25-contemporary.md) records an interview’s recording window, timezone and relevant geography. Separate events that occurred from contemporaneously available information and later revisions. Distinguish direct references from contextual relevance; neither proves intent by itself. If a provisional release and a final report cover the same events, assign distinct evidence records and availability windows to the particular findings being used. A dated transcript may document relative order on the same day without establishing an exact release hour; do not fabricate one. A later release does not supply an earlier commitment. See [EXP-027](../experiments/EXP-027.md).
 
 ## Complementary perspectives
 [Agents 26–31](perspectives.md) share the same evidence and examine different questions. Assess their claims by evidence and counterexamples, not agreement or social authority.
