@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 TurnKind = Literal[
-    "reply", "respondent_mention", "interviewer_reopens", "interviewer_aside", "other_topic",
+    "reply", "respondent_mention", "interviewer_reopens", "interviewer_aside", "other_topic", "other_speaker",
 ]
 End = Literal["open", "complete", "source_gap"]
 Verdict = Literal[
@@ -27,6 +27,7 @@ class Turn:
     kind: TurnKind
     answered: tuple[str, ...] = ()
     limits: tuple[ReplyLimit, ...] = ()
+    speaker_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -59,12 +60,16 @@ class Orbit:
     limit_spans: tuple[LimitSpan, ...] = ()
 
 
-def assess_orbit(parts: tuple[str, ...], turns: tuple[Turn, ...], end: End) -> Orbit:
+def assess_orbit(parts: tuple[str, ...], turns: tuple[Turn, ...], end: End, *, respondent_id: str | None = None) -> Orbit:
     """Review one stable question ID; only respondent replies can satisfy its parts."""
     if not parts or len(set(parts)) != len(parts) or any(not part.strip() for part in parts):
         raise ValueError("question parts must be nonempty and unique")
     if end not in {"open", "complete", "source_gap"}:
         raise ValueError("invalid observation window")
+    if respondent_id is not None and (
+        not isinstance(respondent_id, str) or not respondent_id.strip() or respondent_id != respondent_id.strip()
+    ):
+        raise ValueError("declared respondent identity must be a nonblank canonical label")
     answered: set[str] = set()
     seen_spans: set[str] = set()
     returns: list[TopicReturn] = []
@@ -79,16 +84,23 @@ def assess_orbit(parts: tuple[str, ...], turns: tuple[Turn, ...], end: End) -> O
             raise ValueError("turns must carry distinct source spans")
         seen_spans.add(span)
         if turn.kind not in {
-            "reply", "respondent_mention", "interviewer_reopens", "interviewer_aside", "other_topic",
+            "reply", "respondent_mention", "interviewer_reopens", "interviewer_aside", "other_topic", "other_speaker",
         }:
             raise ValueError("unknown turn kind")
+        if respondent_id is not None and turn.kind in {"reply", "respondent_mention"} and turn.speaker_id != respondent_id:
+            raise ValueError("reply or return must belong to the declared respondent")
+        if turn.kind == "other_speaker" and (
+            not isinstance(turn.speaker_id, str) or not turn.speaker_id.strip()
+            or turn.speaker_id != turn.speaker_id.strip() or turn.speaker_id == respondent_id
+        ):
+            raise ValueError("other speaker must carry a distinct canonical identity")
         if turn.answered and (turn.kind != "reply" or not set(turn.answered) <= set(parts)):
             raise ValueError("only a respondent reply may answer known question parts")
         if turn.limits and (turn.kind != "reply" or any(
             limit.part not in parts or limit.kind not in {"declined", "uncertain"} for limit in turn.limits
         )):
             raise ValueError("an explicit limit must come from a respondent and name a known part")
-        if turn.kind == "interviewer_aside":
+        if turn.kind in {"interviewer_aside", "other_speaker"}:
             continue
         if turn.kind == "other_topic":
             away = True
