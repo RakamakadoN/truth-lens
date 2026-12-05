@@ -68,12 +68,15 @@ class AnswerProof:
     clarification_followup: ClarificationFollowup | None = None
     framing_qualification: FramingQualification | None = None
     respondent_id: str | None = None
-    # An explicit related scope preserves the quote without closing this component.
-    later_answer_scope: Literal["same_scope", "related_scope"] = "same_scope"
+    # None retains the implicit same-scope behavior for legacy single-question records.
+    later_answer_scope: Literal["same_scope", "related_scope"] | None = None
+    # A distinct interviewer question immediately prompting the later answer.
+    # When present, scope must be checked against the original requested component.
+    later_question: EvidenceSpan | None = None
 
     @property
     def evidence_refs(self) -> tuple[str, ...]:
-        later = (self.later_answer,) if self.later_answer else ()
+        later = tuple(s for s in (self.later_question, self.later_answer) if s is not None)
         earlier = (self.prior_reference.excerpt,) if self.prior_reference and self.prior_reference.excerpt is not None else ()
         followup = (self.clarification_followup.question,) if self.clarification_followup else ()
         frame = (self.framing_qualification.evidence,) if self.framing_qualification else ()
@@ -91,6 +94,15 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
         reply_spans = spans[1:]
         if any(span.speaker_id != proof.respondent_id for span in reply_spans):
             raise ValueError("reply and resolution evidence must be attributed to the declared respondent")
+    later_question = proof.later_question
+    if later_question is not None:
+        if proof.later_answer is None:
+            raise ValueError("an intervening question needs a later answer")
+        if proof.later_answer_timing != "later_turn":
+            raise ValueError("an intervening question requires a later turn")
+        if proof.later_answer_scope is None:
+            raise ValueError("an intervening question requires an explicit answer scope")
+        spans += (later_question,)
     earlier = proof.prior_reference
     if earlier is not None:
         if (proof.relation != "prior_reference" or earlier.scope not in {"same_scope", "related_scope"}
@@ -116,6 +128,8 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
     sequence = (proof.question, *proof.replies)
     if followup is not None:
         sequence += (followup.question,)
+    if later_question is not None:
+        sequence += (later_question,)
     if proof.later_answer is not None:
         sequence += (proof.later_answer,)
     source_ids = tuple(span.source_id for span in sequence)
@@ -146,11 +160,11 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
         raise ValueError("unknown timing for the resolving excerpt")
     if proof.later_answer_timing == "same_turn" and proof.later_answer is None:
         raise ValueError("same-turn resolution requires its own excerpt")
-    if proof.later_answer_scope not in {"same_scope", "related_scope"}:
+    if proof.later_answer_scope not in {None, "same_scope", "related_scope"}:
         raise ValueError("unknown later answer scope")
     if proof.later_answer_scope == "related_scope" and proof.later_answer is None:
         raise ValueError("related later answer scope requires an excerpt")
-    has_resolution = proof.later_answer is not None and proof.later_answer_scope == "same_scope"
+    has_resolution = proof.later_answer is not None and proof.later_answer_scope != "related_scope"
     if r == "clarification_requested":
         if not proof.gap.strip():
             raise ValueError("name the exact ambiguity that prompted the clarification")
