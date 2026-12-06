@@ -96,6 +96,8 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
             raise ValueError("reply and resolution evidence must be attributed to the declared respondent")
     later_question = proof.later_question
     if later_question is not None:
+        if proof.respondent_id is not None and later_question.speaker_id == proof.respondent_id:
+            raise ValueError("an intervening interviewer question cannot be attributed to the respondent")
         if proof.later_answer is None:
             raise ValueError("an intervening question needs a later answer")
         if proof.later_answer_timing != "later_turn":

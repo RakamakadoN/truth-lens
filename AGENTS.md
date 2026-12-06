@@ -22,7 +22,7 @@ Agents 26–31 offer complementary perspectives, not simulated demographics or v
 Agent 32 checks same-rubric annotation consistency and preserves disagreement. Agent 33 audits source coverage and selection independently of response coverage. Require a source-matched complete question inventory before publishing a whole-interview finding; all findings still require Agents 21 and 15.
 
 Use the [answer-proof protocol](docs/answer-proof.ru.md) for every material claim of non-answer, partial coverage, or substitution. Publish it as an answer-mismatch finding with a linked question and reply record, and recheck the observation through Agent 22 before finalizing.
-Score each question against its own requested component. A later question with a different target gets its own card; its answer does not raise the first question to partial. Record both questions when the later reply is cited, and explicitly check whether it also answers the original.
+Score each question against its own requested component. A later question with a different target gets its own card; its answer does not raise the first question to partial. Record both questions when the later reply is cited, and explicitly check whether it also answers the original. A question posed by the respondent inside their own reply is not a separate interviewer exchange. If speaker identity is unknown, leave it unknown; an answer actually given in the same turn can still resolve the original question.
 
 Agents 34–40 separate wording, literary and translation context, implied readings, subtle cues, historical perspectives, wellbeing, and household effects. Use the evidence gate. No inferred private motives, one national mentality, or unsupported population-level or family claims.
 
