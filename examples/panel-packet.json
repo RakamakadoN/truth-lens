@@ -1,0 +1,11 @@
+{
+  "title": "Synthetic case: local deposit vs regional custody",
+  "sources": [
+    {"id": "q01", "kind": "transcript", "url": "https://example.org/interview#q01",
+     "text": "00:10 Host: Has the review included the client's regional assets?"},
+    {"id": "a01", "kind": "transcript", "url": "https://example.org/interview#a01",
+     "text": "00:18 Guest: The local review is complete, so I believe it all checks out."},
+    {"id": "s01", "kind": "primary", "url": "https://example.org/regulator#scope",
+     "text": "Synthetic source: local verification is complete. Regional records remain under review."}
+  ]
+}

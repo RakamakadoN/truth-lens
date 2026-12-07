@@ -31,3 +31,7 @@ Agent 41 logs only visible, timecoded movement and posture from an identified vi
 Agents 42–44 use [sourced cross-border records](docs/cross-border.ru.md). Identify institution and comparison period; do not treat an official voice as a population, a possible benefit as a proven motive, or a conditional scenario as an observed outcome.
 
 Agents 45–48 compare the strongest sourced arguments for and against a fixed proposition. State limitations, keep harm and benefit distinct by group and evidence status, and abstain where the record is insufficient. The Judge issues no legal ruling and does not replace Agent 15 or critic 21.
+
+
+## Panel execution contract
+For a requested full panel, invoke `python -m truth_lens.panel` on an evidence packet with an authorized model provider. Do not substitute a quick coverage module or a dry run for a real panel. Report the mode, failed, blocked and inapplicable roles, and whether the input is a sample. Never promote a model decision or a structurally valid draft to a published claim. See [panel runner](docs/runtime.md#panel-runner).

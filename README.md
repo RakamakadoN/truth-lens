@@ -10,7 +10,7 @@ Open research framework for evidence-based analysis of public discourse. We exam
 48 specialist roles; independent fact-checking (10/16), historical statements (17), semantic cartography (18), financial auditing (19), final evidence reconciliation (15).
 
 ## Status
-Research foundation; runtime, MCP, web application and empirical validation are not implemented. See [agent contract](AGENTS.md) and [methodology](docs/methodology.md).
+Research foundation with an opt-in [48-role panel runner](docs/runtime.md#panel-runner). MCP, web UI, automatic source acquisition and empirical validation are not implemented. See [agent contract](AGENTS.md) and [methodology](docs/methodology.md).
 
 ## Coverage evaluation
 The optional Python coverage helper summarizes explicit, evidence-linked annotations. It is not an automated transcript classifier. See [the first coverage experiment](experiments/EXP-005.md). Run `python3 -m unittest discover -s tests` for the deterministic checks.
