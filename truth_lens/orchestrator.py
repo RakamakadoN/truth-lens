@@ -9,7 +9,9 @@ ROLES = frozenset(range(1, 49))
 CORE = (20, 1, 2, 3, 9)
 TAIL = (21, 48, 15)
 REVIEW = (5, 6, 12, 13, 14, 18, 22, 23, 24, 28, 32, 33, 45, 46, 47)
-FANOUT = tuple(sorted(ROLES - set(CORE) - set(REVIEW) - set(TAIL)))
+# These roles can analyze supplied evidence without the claim inventory.
+PACKET_ROLES = (25, 34, 35, 37, 38, 41)
+FANOUT = tuple(sorted(ROLES - set(CORE) - set(REVIEW) - set(TAIL) - set(PACKET_ROLES)))
 ASSESSMENTS = (
     "supported", "contradicted", "disputed", "unverified", "observation",
     "objection_resolved", "objection_open",
@@ -119,15 +121,16 @@ def run_panel(packet: dict, root: Path, run_role: RunRole, *, workers: int = 6,
     claims = []
     ids = set()
 
-    def call(role: int, available: tuple[int, ...]) -> dict:
+    def call(role: int, available: tuple[int, ...], inventory: tuple = ()) -> dict:
         # No shared conversation, and no verifier gets the other verifier's result.
         role_input = {
             "role": role, "role_spec": roles[role], "contract": contract,
-            "packet": packet, "claims": claims,
+            "packet": packet, "claims": inventory,
             "upstream": {str(i): records[i] for i in available},
         }
         try:
-            value = _checked(run_role(json.loads(json.dumps(role_input))), role, refs, ids)
+            value = _checked(run_role(json.loads(json.dumps(role_input))), role, refs,
+                             {item["claim_id"] for item in inventory})
             if role == 9 and any(not (transcript_refs & set(f["refs"])) for f in value["findings"]):
                 raise ValueError("claim inventory entry needs a transcript reference")
             if role in {10, 16} and any(f["assessment"] in {"supported", "contradicted"}
@@ -138,25 +141,44 @@ def run_panel(packet: dict, root: Path, run_role: RunRole, *, workers: int = 6,
             # Never echo provider bodies, credentials or exception messages into the report.
             return {"status": "failed", "error_type": type(error).__name__, "findings": []}
 
-    for j, role in enumerate(CORE):
-        preceding = CORE[:j]
-        records[role] = call(role, preceding) if all(records[i]["status"] == "ok"
-            for i in preceding) else {"status": "blocked", "blocked_by": [i for i in preceding
-            if records[i]["status"] != "ok"]}
-    claims = records[9].get("findings", [])
-    ids = {x["claim_id"] for x in claims}
-    # All specialists receive the same frozen upstream snapshot, not race-dependent output.
-    if ids:
+    def prepare_claims() -> None:
+        for j, role in enumerate(CORE[1:], start=1):
+            preceding = CORE[:j]
+            blocked = [i for i in preceding if records[i]["status"] != "ok"]
+            records[role] = ({"status": "blocked", "blocked_by": blocked}
+                             if blocked else call(role, preceding))
+
+    records[20] = call(20, ())
+    if records[20]["status"] == "ok":
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for wave, available in ((FANOUT, CORE), (REVIEW, CORE + FANOUT)):
-                futures = {}
-                for role in wave:
-                    if role == 41 and not packet.get("visual_observations"):
-                        records[role] = {"status": "not_applicable", "reason": "no visual observation records"}
-                    else:
-                        futures[role] = pool.submit(call, role, available)
-                for role, future in futures.items():
+            # Queue packet-only roles alongside the chain that prepares the claims.
+            # They see only the immutable source review, never a half-built inventory.
+            preparation = pool.submit(prepare_claims)
+            packet_jobs = {}
+            for role in PACKET_ROLES:
+                if role == 41 and not packet.get("visual_observations"):
+                    records[role] = {"status": "not_applicable", "reason": "no visual observation records"}
+                else:
+                    packet_jobs[role] = pool.submit(call, role, (20,))
+
+            preparation.result()
+            claims = records[9].get("findings", [])
+            ids = {x["claim_id"] for x in claims}
+            frozen_claims = tuple(claims)
+            first_wave = {role: pool.submit(call, role, CORE, frozen_claims)
+                          for role in FANOUT} if ids else {}
+            for jobs in (packet_jobs, first_wave):
+                for role, future in jobs.items():
                     records[role] = future.result()
+            if ids:
+                available = CORE + PACKET_ROLES + FANOUT
+                review_jobs = {role: pool.submit(call, role, available, frozen_claims)
+                               for role in REVIEW}
+                for role, future in review_jobs.items():
+                    records[role] = future.result()
+    else:
+        prepare_claims()
+    if ids:
         for role in TAIL:
             dependency = {21: (10, 16), 48: (21, 46, 47), 15: (21, 48)}[role]
             blocked = [i for i in dependency if records[i]["status"] != "ok"]
@@ -164,10 +186,11 @@ def run_panel(packet: dict, root: Path, run_role: RunRole, *, workers: int = 6,
                 records[role] = {"status": "blocked", "blocked_by": blocked}
             else:
                 previous = tuple(i for i in sorted(records) if records[i]["status"] != "queued")
-                records[role] = call(role, previous)
+                records[role] = call(role, previous, frozen_claims)
     for role in ROLES:
         if records[role]["status"] == "queued":
-            records[role] = {"status": "blocked", "blocked_by": [9]}
+            blocker = 20 if records[20]["status"] != "ok" else 9
+            records[role] = {"status": "blocked", "blocked_by": [blocker]}
 
     missing = [role for role, record in records.items() if record["status"] in ("failed", "blocked")]
     adjudicated = []

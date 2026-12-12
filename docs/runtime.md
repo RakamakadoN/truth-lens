@@ -23,8 +23,8 @@ Argument review checks explicit affirmative and opposing evidence cards, and kee
 
 The opt-in CLI loads the current 48 role cards from `agents/` and runs a fresh job for each applicable role.
 
-1. Source inventory (#20), transcript/speaker/question preparation (#1–3), then material claim inventory (#9).
-2. Specialists run in parallel, followed by cross-reviews using the first wave's output. #10 and #16 get the same frozen input and never receive each other's findings in their individual calls.
+1. Source inventory (#20) is the shared gate. As soon as it succeeds, the packet-only roles (#25, #34, #35, #37, #38, and #41 when visual notes are present) are queued alongside transcript/speaker/question preparation (#1–3) and claim inventory (#9). Packet-only roles get the supplied evidence and source review, not a partial claim list; they still run on an evidence packet with no material factual claims.
+2. Claim-dependent specialists are queued after inventory, followed by cross-reviews using both specialist groups’ output. #10 and #16 get the same frozen input and never receive each other's findings in their individual calls. The `--workers` limit applies across the parallel jobs; one worker runs serially.
 3. #21 records objections, #48 compares opposing evidence, #15 reconciles. A missing, blocked or failed role keeps factual determinations open. A disagreement or unresolved objection remains visible, not averaged out. The review does not auto-rewrite or publish.
 
 ```sh

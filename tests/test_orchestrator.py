@@ -60,6 +60,40 @@ class PanelTests(unittest.TestCase):
         report = run_panel(self.packet, ROOT, run, workers=6)
         self.assertEqual(report["completion"], "processed")
 
+    def test_packet_roles_start_before_claim_inventory_finishes(self):
+        opened = threading.Event()
+
+        def run(entry):
+            if entry["role"] == 9 and not opened.wait(2):
+                raise RuntimeError("independent role was not started")
+            if entry["role"] == 34:
+                self.assertEqual(set(entry["upstream"]), {"20"})
+                self.assertEqual(entry["claims"], [])
+                opened.set()
+            return stub(entry)
+
+        report = run_panel(self.packet, ROOT, run, workers=4)
+        self.assertTrue(opened.is_set())
+        self.assertEqual(report["completion"], "processed")
+
+    def test_no_factual_claims_does_not_suppress_packet_roles(self):
+        def run(entry):
+            if entry["role"] == 9:
+                return {"status": "ok", "note": "No factual claims", "findings": []}
+            return stub(entry)
+
+        report = run_panel(self.packet, ROOT, run)
+        self.assertEqual(report["completion"], "incomplete")
+        self.assertEqual(report["claim_ledger"], [])
+        self.assertEqual(report["roles"][41]["status"], "not_applicable")
+        self.assertEqual(report["roles"][34]["status"], "ok")
+        self.assertEqual(report["roles"][10]["status"], "blocked")
+        self.assertEqual(report["roles"][15]["status"], "blocked")
+
+    def test_single_worker_still_completes_panel(self):
+        report = run_panel(self.packet, ROOT, stub, workers=1)
+        self.assertEqual(report["completion"], "processed")
+
     def test_visual_role_with_annotated_source(self):
         self.packet["sources"].append({"id": "v01", "kind": "visual", "url": "https://example.org/x",
                                        "text": "00:10–00:12 host and guest are visible."})
