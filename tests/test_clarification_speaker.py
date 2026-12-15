@@ -35,3 +35,12 @@ class ClarificationSpeakerTests(unittest.TestCase):
         untagged = replace(followup, question=replace(followup.question, speaker_id=None))
         self.assertEqual(evaluate_answer_proof(replace(self.proof, clarification_followup=untagged)),
                          "answered_later")
+
+    def test_noncanonical_followup_identity_cannot_bypass_attribution(self):
+        followup = self.proof.clarification_followup
+        for label in (" guest ", "", "   ", "host ", 1):
+            with self.subTest(label=label):
+                question = replace(followup.question, speaker_id=label)
+                proof = replace(self.proof, clarification_followup=replace(followup, question=question))
+                with self.assertRaisesRegex(ValueError, "canonical speaker"):
+                    evaluate_answer_proof(proof)
