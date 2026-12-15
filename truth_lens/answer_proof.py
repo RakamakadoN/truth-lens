@@ -119,7 +119,12 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
         if (proof.relation != "clarification_requested" or followup.scope not in {"same_scope", "changed_scope"}
                 or followup.question is None):
             raise ValueError("a clarification needs a follow-up question and checked scope")
-        if proof.respondent_id is not None and followup.question.speaker_id == proof.respondent_id:
+        speaker = followup.question.speaker_id
+        if speaker is not None and (
+            not isinstance(speaker, str) or not speaker.strip() or speaker != speaker.strip()
+        ):
+            raise ValueError("a clarification follow-up needs a canonical speaker label or None")
+        if proof.respondent_id is not None and speaker == proof.respondent_id:
             raise ValueError("a clarification follow-up cannot be attributed to the respondent")
         spans += (followup.question,)
     framing = proof.framing_qualification
