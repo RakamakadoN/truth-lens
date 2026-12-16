@@ -96,7 +96,12 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
             raise ValueError("reply and resolution evidence must be attributed to the declared respondent")
     later_question = proof.later_question
     if later_question is not None:
-        if proof.respondent_id is not None and later_question.speaker_id == proof.respondent_id:
+        speaker = later_question.speaker_id
+        if speaker is not None and (
+            not isinstance(speaker, str) or not speaker.strip() or speaker != speaker.strip()
+        ):
+            raise ValueError("an intervening question needs a canonical speaker label or None")
+        if proof.respondent_id is not None and speaker == proof.respondent_id:
             raise ValueError("an intervening interviewer question cannot be attributed to the respondent")
         if proof.later_answer is None:
             raise ValueError("an intervening question needs a later answer")
