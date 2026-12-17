@@ -161,7 +161,7 @@ def evaluate_answer_proof(proof: AnswerProof) -> Verdict:
             raise ValueError("source order needs strictly increasing positive excerpt positions")
     if any(not (s.ref.strip() and s.quote.strip()) for s in spans):
         raise ValueError("evidence needs a reference and exact excerpt")
-    if len(set(proof.evidence_refs)) != len(spans):
+    if len({ref.strip() for ref in proof.evidence_refs}) != len(spans):
         raise ValueError("quote slots require distinct segment references")
     if not proof.expected.strip():
         raise ValueError("identify the requested answer component")
